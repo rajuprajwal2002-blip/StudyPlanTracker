@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Study Dashboard – Premium Gold</title>
+
+    <link href="https://fonts.cdnfonts.com/css/sf-pro-display" rel="stylesheet">
+
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --gold-light: #F7EED8;
+            --bg-soft: #FAF9F5;
+            --white: #FFFFFF;
+            --text-dark: #1D1D1D;
+            --shadow-soft: 0 6px 20px rgba(0,0,0,0.06);
+            --radius: 18px;
+            --danger: #d9534f;
+            --success: #28a745;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; font-family:"SF Pro Display", sans-serif; }
+
+        body { background: var(--bg-soft); display:flex; color: var(--text-dark); }
+
+        .sidebar {
+            width:260px; height:100vh; background:var(--white);
+            border-right:2px solid var(--gold-light);
+            padding:30px 20px; position:fixed;
+            box-shadow:var(--shadow-soft);
+        }
+
+        .logo-circle {
+            width:80px; height:80px; background:var(--gold);
+            border-radius:50%; margin:0 auto;
+            display:flex; justify-content:center; align-items:center;
+            color:white; font-size:28px; font-weight:800;
+        }
+
+        .brand-name { text-align:center; font-size:20px; font-weight:700; margin:18px 0 35px; }
+
+        .nav-item {
+            display:block; padding:14px; margin-bottom:14px;
+            text-decoration:none; color:var(--text-dark);
+            border-radius:14px;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background:var(--gold-light);
+            color:var(--gold);
+            font-weight:600;
+        }
+
+        .navbar {
+            height:80px; background:var(--white);
+            border-bottom:2px solid var(--gold-light);
+            padding:0 40px; position:fixed;
+            left:260px; width:calc(100% - 260px);
+            display:flex; justify-content:space-between;
+            align-items:center; font-size:20px; font-weight:700;
+        }
+
+        .main-content {
+            margin-left:260px; margin-top:110px;
+            padding:30px 40px; width:calc(100% - 260px);
+        }
+
+        .grid-3 { 
+            display:grid; 
+            grid-template-columns:repeat(3,1fr); 
+            gap:22px; 
+            margin-bottom:25px; 
+        }
+
+        .card {
+            background:var(--white);
+            padding:25px;
+            border-radius:var(--radius);
+            border:1px solid var(--gold-light);
+            box-shadow:var(--shadow-soft);
+            margin-bottom:25px;
+        }
+
+        .label { font-size:14px; margin-bottom:6px; color:#666; }
+        .card h1 { font-size:32px; color:var(--gold); }
+
+        table {
+            width:100%; 
+            border-collapse:collapse;
+            margin-top:15px;
+        }
+
+        th, td {
+            padding:12px;
+            border-bottom:1px solid #eee;
+            text-align:center;
+        }
+
+        th { background:var(--gold-light); }
+
+        tr:hover { background:#faf6ea; }
+
+        .btn {
+            padding:6px 12px;
+            border-radius:8px;
+            text-decoration:none;
+            color:white;
+            font-size:13px;
+        }
+
+        .btn-success { background:var(--success); }
+        .btn-danger { background:var(--danger); }
+
+        .section-title {
+            margin-bottom:10px;
+            font-size:20px;
+            font-weight:700;
+            color:var(--gold);
+        }
+
+        .rank-1 { font-weight:bold; color:#c9a227; }
+        .rank-2 { font-weight:bold; color:#999; }
+        .rank-3 { font-weight:bold; color:#b87333; }
+
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="logo-circle">PR</div>
+    <div class="brand-name">Study Hour</div>
+
+    <a href="/dashboard" class="nav-item active">📊 Dashboard</a>
+    <a href="/subjects" class="nav-item">📘 Subjects</a>
+    <a href="/notes" class="nav-item">📝 Notes</a>
+    <a href="/quizzes" class="nav-item">🧠 Quizzes</a>
+    <a href="/logout" class="nav-item">🚪 Logout</a>
+</div>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div>
+        Welcome {{ session.username }} ({{ session.role|capitalize }})
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+{% if not admin_view %}
+
+    <!-- ================= STUDENT VIEW ================= -->
+    <div class="grid-3">
+        <div class="card">
+            <div class="label">Total Study Time</div>
+            <h1>{{ total_minutes }} min</h1>
+        </div>
+
+        <div class="card">
+            <div class="label">Subjects</div>
+            <h1>{{ subjects|length }}</h1>
+        </div>
+
+        <div class="card">
+            <div class="label">Quiz Attempts</div>
+            <h1>{{ quiz_scores|length }}</h1>
+        </div>
+    </div>
+
+{% else %}
+
+    <!-- ================= ADMIN VIEW ================= -->
+
+    <!-- Leaderboard -->
+    <div class="card">
+        <div class="section-title">🏆 Leaderboard</div>
+
+        <table>
+            <tr>
+                <th>Rank</th>
+                <th>Username</th>
+                <th>Total Time (min)</th>
+            </tr>
+
+            {% for student in student_times %}
+            <tr class="
+                {% if loop.index == 1 %}rank-1
+                {% elif loop.index == 2 %}rank-2
+                {% elif loop.index == 3 %}rank-3
+                {% endif %}
+            ">
+                <td>
+                    {% if loop.index == 1 %}🥇
+                    {% elif loop.index == 2 %}🥈
+                    {% elif loop.index == 3 %}🥉
+                    {% else %}{{ loop.index }}
+                    {% endif %}
+                </td>
+                <td>{{ student.username }}</td>
+                <td>{{ student.total_time }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- Pending Requests -->
+    <div class="card">
+        <div class="section-title">⏳ Pending User Requests</div>
+
+        {% if pending_requests %}
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Course</th>
+                <th>Email</th>
+                <th>Username</th>
+                <th>Requested At</th>
+                <th>Actions</th>
+            </tr>
+
+            {% for user in pending_requests %}
+            <tr>
+                <td>{{ user.name }}</td>
+                <td>{{ user.course }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.requested_at.strftime('%d-%m-%Y %H:%M') }}</td>
+                <td>
+                    <a href="/approve-user/{{ user._id }}" class="btn btn-success">Approve</a>
+                    <a href="/reject-user/{{ user._id }}" class="btn btn-danger">Reject</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+            <p>No pending requests.</p>
+        {% endif %}
+    </div>
+
+{% endif %}
+
+</div>
+
+</body>
+</html>

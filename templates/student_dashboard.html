@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+    font-family:'Oswald',sans-serif;
+    background: linear-gradient(135deg, #0f2027, #202543, #2c5364);
+    color:white;
+    overflow-x:hidden;
+}
+
+.hero{
+    min-height:100vh;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 100px;
+}
+
+.hero-title{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:100px;
+    letter-spacing:5px;
+}
+
+.hero-title span{
+    color:transparent;
+    -webkit-text-stroke:3px white;
+}
+
+.hero-btn{
+    margin-top:40px;
+    padding:14px 40px;
+    font-size:20px;
+    border-radius:40px;
+    border:2px solid white;
+    background:transparent;
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.hero-btn:hover{
+    background:white;
+    color:#11998e;
+}
+
+.hero img{
+    width:420px;
+    border-radius:20px;
+    box-shadow:0 25px 60px rgba(0,0,0,0.4);
+}
+
+.dashboard{
+    display:flex;
+    min-height:100vh;
+}
+
+.sidebar{
+    width:260px;
+    background:rgba(0,0,0,0.3);
+    backdrop-filter:blur(8px);
+    padding:25px;
+    display:flex;
+    flex-direction:column;
+}
+
+.sidebar h2{margin-bottom:40px}
+
+.sidebar button{
+    padding:12px;
+    margin-bottom:12px;
+    background:transparent;
+    border:1px solid rgba(255,255,255,0.4);
+    color:white;
+    border-radius:6px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.sidebar button:hover{
+    background:rgba(255,255,255,0.2);
+}
+
+.logout{
+    margin-top:auto;
+    padding:12px;
+    border:1px solid white;
+    border-radius:30px;
+    text-align:center;
+    text-decoration:none;
+    color:white;
+}
+
+.content{
+    flex:1;
+    position:relative;
+    overflow:hidden;
+}
+
+.slide{
+    position:absolute;
+    width:100%;
+    height:100%;
+    padding:60px;
+    top:100%;
+    transition:0.5s ease;
+    overflow-y:auto;
+}
+
+.slide.active{ top:0; }
+
+h2{
+    font-size:38px;
+    margin-bottom:30px;
+}
+
+.card{
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(10px);
+    padding:25px;
+    border-radius:15px;
+    margin-bottom:20px;
+}
+
+.stats-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:20px;
+}
+
+.stat-box{
+    background:rgba(255,255,255,0.25);
+    padding:25px;
+    border-radius:15px;
+    text-align:center;
+    transition:0.3s;
+}
+
+.stat-box:hover{
+    transform:translateY(-8px);
+    background:rgba(255,255,255,0.35);
+}
+
+.btn{
+    padding:10px 20px;
+    border-radius:30px;
+    border:1px solid white;
+    background:transparent;
+    color:white;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+.btn:hover{
+    background:white;
+    color:#11998e;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HERO -->
+<section class="hero">
+    <div>
+        <h1 class="hero-title">
+            WELCOME <span>{{ username }}</span>
+        </h1>
+
+        <button class="hero-btn" onclick="enterDashboard()">
+            ENTER DASHBOARD
+        </button>
+    </div>
+<img src="{{ url_for('static', filename='student.jpg') }}" alt="Student">
+
+</section>
+
+<!-- DASHBOARD -->
+<section class="dashboard">
+
+    <div class="sidebar">
+        <h2>Welcome {{ username }}</h2>
+
+        <button onclick="showSlide('overview')">Overview</button>
+        <button onclick="showSlide('subjects_section')">Subjects</button>
+        <button onclick="showSlide('quiz_section')">Quiz</button>
+        <button onclick="showSlide('notes_section')">Notes</button>
+
+        <a href="/logout" class="logout">Logout</a>
+    </div>
+
+    <div class="content">
+
+        <!-- OVERVIEW -->
+        <div id="overview" class="slide active">
+    <h2>Dashboard Overview</h2>
+
+    <div class="stats-grid">
+
+        <div class="stat-box">
+            <h3 id="totalSubjects">{{ total_subjects }}</h3>
+            <p>Total Subjects</p>
+        </div>
+
+        <div class="stat-box">
+            <h3 id="totalQuizzes">{{ total_quizzes }}</h3>
+            <p>Total Quiz Attempts</p>
+        </div>
+
+        <div class="stat-box">
+            <h3 id="avgScore">{{ average_score }}%</h3>
+            <p>Average Score</p>
+        </div>
+
+        <div class="stat-box">
+            <h3 id="highScore">{{ highest_score }}%</h3>
+            <p>Highest Score</p>
+        </div>
+
+        <div class="stat-box">
+            <h3 id="studyMinutes">{{ total_minutes }}</h3>
+            <p>Total Study Minutes</p>
+        </div>
+
+        <div class="stat-box">
+            <h3 id="level">{{ student_level }}</h3>
+            <p>Performance Level</p>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <h2>Performance Chart</h2>
+        <canvas id="performanceChart"></canvas>
+    </div>
+</div>
+
+        <!-- SUBJECTS -->
+        <div id="subjects_section" class="slide">
+            <h2>Your Subjects</h2>
+
+            {% for subject in subjects %}
+            <div class="card">
+                <h3>{{ subject.name }}</h3>
+                <button class="btn"
+                    onclick="window.location.href='/subject/{{ subject._id }}'">
+                    Open Subject
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- QUIZ -->
+        <div id="quiz_section" class="slide">
+            <h2>Quiz Section</h2>
+
+            <div class="card">
+                <h3>Select Subject</h3>
+                <select id="subjectSelect" onchange="showQuiz()"
+                        style="padding:10px;border-radius:8px;">
+                    <option value="">-- Select Subject --</option>
+                    <option value="ml">Machine Learning</option>
+                    <option value="cn">Computer Network</option>
+                    <option value="wp">Web Programming</option>
+                    <option value="py">Python</option>
+                    <option value="ns">NoSQL</option>
+                </select>
+            </div>
+
+            <div id="quizContainer"></div>
+        </div>
+
+        <!-- NOTES -->
+        <div id="notes_section" class="slide">
+            <h2>Notes Section</h2>
+
+            {% for subject in subjects %}
+            <div class="card">
+                <h3>{{ subject.name }}</h3>
+
+                {% if subject.notes %}
+                    {% for note in subject.notes %}
+                        <a href="/notes/{{ note._id }}">
+                            <button class="btn">
+                                Download {{ note.filename }}
+                            </button>
+                        </a>
+                    {% endfor %}
+                {% else %}
+                    <p>No notes uploaded</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+
+<script>
+
+function enterDashboard(){
+    document.querySelector(".dashboard")
+        .scrollIntoView({ behavior: "smooth" });
+}
+
+function showSlide(id){
+    document.querySelectorAll('.slide')
+        .forEach(s => s.classList.remove('active'));
+
+    document.getElementById(id)
+        .classList.add('active');
+}
+
+/* ---------------- CHART ---------------- */
+let chart;   // ⭐ IMPORTANT
+
+document.addEventListener("DOMContentLoaded", function(){
+
+    const labels = {{ chart_labels|tojson }};
+    const values = {{ chart_values|tojson }};
+    const ctx = document.getElementById("performanceChart");
+
+    chart = new Chart(ctx,{
+        type:"line",
+        data:{
+            labels: labels,
+            datasets:[{
+                label:"Quiz %",
+                data: values,
+                borderColor:"white",
+                backgroundColor:"rgba(255,255,255,0.2)",
+                tension:0.4,
+                fill:true
+            }]
+        },
+        options:{
+            plugins:{legend:{labels:{color:"white"}}},
+            scales:{
+                x:{ticks:{color:"white"}},
+                y:{ticks:{color:"white"}}
+            }
+        }
+    });
+});
+
+/* ================= QUIZ SYSTEM ================= */
+
+let quizData = [];
+let currentQ = 0;
+let score = 0;
+
+let totalQuiz = {{ total_quizzes }};
+let avgScore = {{ average_score }};
+let highScore = {{ highest_score }};
+
+/* SHOW QUIZ */
+function showQuiz(){
+
+    const subject = document.getElementById("subjectSelect").value;
+    const container = document.getElementById("quizContainer");
+
+    if(subject === ""){
+        container.innerHTML = "";
+        return;
+    }
+
+    if(subject === "ml"){
+        quizData = [
+            ["Machine Learning is subset of?", "AI", "DB", "Network", 0],
+            ["Supervised learning uses?", "Labeled Data", "Random", "None", 0],
+            ["Classification algorithm?", "Logistic Regression", "K-Means", "PCA", 0],
+            ["Overfitting means?", "Fits training too well", "Simple model", "No training", 0],
+            ["Clustering algorithm?", "K-Means", "SVM", "Decision Tree", 0]
+        ];
+    }
+
+    if(subject === "cn"){
+        quizData = [
+            ["Routing layer?", "Network Layer", "Transport", "Application", 0],
+            ["IP stands for?", "Internet Protocol", "Internal Program", "Internet Process", 0],
+            ["TCP provides?", "Reliable Communication", "Fast Data", "Broadcast", 0],
+            ["DNS used for?", "Domain Resolution", "Data Store", "Encryption", 0],
+            ["OSI layers?", "7", "5", "4", 0]
+        ];
+    }
+
+    if(subject === "wp"){
+        quizData = [
+            ["HTML stands for?", "Hyper Text Markup Language", "High Text Machine", "Hyper Transfer", 0],
+            ["CSS used for?", "Styling", "Database", "Logic", 0],
+            ["JS runs on?", "Browser", "CPU Only", "Server Only", 0],
+            ["Backend language?", "Python", "HTML", "CSS", 0],
+            ["Web protocol?", "HTTP", "FTP Only", "SMTP", 0]
+        ];
+    }
+
+    if(subject === "py"){
+        quizData = [
+            ["Python is?", "Programming Language", "OS", "Database", 0],
+            ["Function keyword?", "def", "func", "define", 0],
+            ["List is?", "Mutable", "Immutable", "Static", 0],
+            ["Loop keyword?", "for", "case", "loop", 0],
+            ["Extension?", ".py", ".java", ".cpp", 0]
+        ];
+    }
+
+    if(subject === "ns"){
+        quizData = [
+            ["MongoDB is?", "NoSQL Database", "SQL Database", "Language", 0],
+            ["Schema type?", "Flexible", "Fixed", "None", 0],
+            ["Data stored as?", "Documents", "Tables", "Rows", 0],
+            ["JSON stands for?", "JavaScript Object Notation", "Java Syntax Object", "None", 0],
+            ["Good for?", "Big Data", "Small Static Data", "Only SQL", 0]
+        ];
+    }
+
+    currentQ = 0;
+    score = 0;
+
+    container.innerHTML = `
+        <div class="card">
+            <h3>Quiz Started 🚀</h3>
+            <div id="quizBox"></div>
+
+            <div style="margin-top:20px;">
+                <button class="btn" onclick="nextQuestion()">Next</button>
+            </div>
+
+            <div class="result"></div>
+        </div>
+    `;
+
+    loadQuestion();
+}
+
+/* LOAD QUESTION */
+function loadQuestion(){
+
+    let q = quizData[currentQ];
+
+    let html = `<p><b>Q${currentQ+1}. ${q[0]}</b></p>`;
+
+    for(let i=1;i<=3;i++){
+        html += `
+            <label>
+                <input type="radio" name="option" value="${i-1}">
+                ${q[i]}
+            </label><br>
+        `;
+    }
+
+    document.getElementById("quizBox").innerHTML = html;
+}
+/* NEXT QUESTION */
+function nextQuestion(){
+
+    let selected = document.querySelector("input[name='option']:checked");
+
+    if(!selected){
+        alert("Please select an answer");
+        return;
+    }
+
+    let answer = parseInt(selected.value);
+
+    if(answer === quizData[currentQ][4]){
+        score++;
+    }
+
+    currentQ++;
+
+    if(currentQ < quizData.length){
+        loadQuestion();
+    } else {
+        showResult();
+    }
+}
+/* SHOW RESULT */
+function showResult(){
+
+    let percent = Math.round((score / quizData.length) * 100);
+
+    document.getElementById("quizBox").innerHTML = "";
+
+    document.querySelector(".result").innerHTML = `
+        <h2>Quiz Completed 🎉</h2>
+        <h3>Score: ${score}/${quizData.length}</h3>
+        <h3>Percentage: ${percent}%</h3>
+    `;
+
+    // 🔥 UPDATE EVERYTHING
+    updateOverview(percent);
+}
+function updateOverview(newScore){
+
+    // TOTAL QUIZ
+    totalQuiz++;
+    document.getElementById("totalQuizzes").innerText = totalQuiz;
+
+    // HIGHEST SCORE
+    if(newScore > highScore){
+        highScore = newScore;
+    }
+    document.getElementById("highScore").innerText = highScore + "%";
+
+    // AVERAGE SCORE
+    avgScore = Math.round(((avgScore * (totalQuiz - 1)) + newScore) / totalQuiz);
+    document.getElementById("avgScore").innerText = avgScore + "%";
+
+    // PERFORMANCE LEVEL
+    let level = "Beginner";
+
+    if(avgScore >= 85) level = "Excellent";
+    else if(avgScore >= 70) level = "Very Good";
+    else if(avgScore >= 50) level = "Good";
+    else if(avgScore > 0) level = "Average";
+
+    document.getElementById("level").innerText = level;
+
+    // UPDATE CHART
+    updateChart(newScore);
+}
+function updateChart(score){
+
+    let time = new Date().toLocaleTimeString();
+
+    chart.data.labels.push(time);
+    chart.data.datasets[0].data.push(score);
+
+    chart.update();
+}
+
+</script>
+
+
+</body>
+</html>

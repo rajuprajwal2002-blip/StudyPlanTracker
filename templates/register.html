@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PR - Request Account</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+    --bg-dark:#0c1118;
+    --card-dark:#121821;
+    --accent:#4da3ff;
+    --white:#ffffff;
+    --danger:#ff4d4d;
+    --success:#4dff88;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#0c1118,#111827);
+    font-family:'Inter',sans-serif;
+    color:var(--white);
+}
+
+/* PR LOGO */
+.logo{
+    position:absolute;
+    top:25px;
+    left:40px;
+    font-family:'Oswald';
+    font-size:28px;
+    letter-spacing:4px;
+    font-weight:700;
+}
+
+/* CARD */
+.register-box{
+    width:460px;
+    padding:45px;
+    background:var(--card-dark);
+    border-radius:20px;
+    box-shadow:0 0 60px rgba(0,0,0,0.6);
+    text-align:center;
+}
+
+h2{
+    font-family:'Oswald';
+    margin-bottom:25px;
+    letter-spacing:2px;
+}
+
+/* INPUT */
+input{
+    width:100%;
+    padding:14px;
+    margin:10px 0;
+    border-radius:12px;
+    border:none;
+    background:#1c2430;
+    color:white;
+    transition:0.3s;
+}
+
+input:focus{
+    outline:none;
+    box-shadow:0 0 12px rgba(77,163,255,0.5);
+}
+
+/* BUTTON */
+button{
+    width:100%;
+    padding:14px;
+    margin-top:15px;
+    border:none;
+    border-radius:12px;
+    background:var(--accent);
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#358de6;
+    transform:translateY(-2px);
+}
+
+/* BACK BUTTON */
+.back-btn{
+    margin-top:10px;
+    background:transparent;
+    border:1px solid var(--accent);
+}
+
+.back-btn:hover{
+    background:var(--accent);
+}
+
+/* MESSAGES */
+.error{
+    margin-top:15px;
+    color:var(--danger);
+    font-size:14px;
+}
+
+.success{
+    margin-top:15px;
+    color:var(--success);
+    font-size:14px;
+}
+
+.info{
+    margin-top:18px;
+    font-size:13px;
+    color:#aaa;
+}
+
+@media(max-width:500px){
+    .register-box{
+        width:90%;
+        padding:30px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="logo">PR</div>
+
+<div class="register-box">
+
+    <h2>Request New Student Account</h2>
+
+    <form action="/register" method="POST">
+        <input type="text" name="name" placeholder="Full Name" required>
+        <input type="text" name="course" placeholder="Course (e.g. MCA, BCA)" required>
+        <input type="email" name="email" placeholder="Email Address" required>
+        <input type="text" name="username" placeholder="Choose Username" required>
+
+        <button type="submit">Send Request</button>
+    </form>
+
+    <form action="/" method="GET">
+        <button type="submit" class="back-btn">Back to Login</button>
+    </form>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+        <div class="success">{{ success }}</div>
+    {% endif %}
+
+    <div class="info">
+        Admin will review your request.<br>
+        After approval, login credentials will be provided.
+    </div>
+
+</div>
+
+</body>
+</html>

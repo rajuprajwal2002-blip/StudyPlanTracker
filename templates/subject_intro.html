@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subject - FocusFlow</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+    background:linear-gradient(135deg,#0c1118,#101826);
+    font-family:'Inter',sans-serif;
+    color:white;
+    min-height:100vh;
+}
+
+/* NAV */
+.nav{
+    position:fixed;
+    top:25px;
+    right:60px;
+    font-family:'Oswald';
+    letter-spacing:3px;
+    font-size:14px;
+}
+
+.nav a{
+    text-decoration:none;
+    color:white;
+    opacity:0.6;
+    transition:0.3s;
+}
+
+.nav a:hover{
+    opacity:1;
+    color:#4da3ff;
+}
+
+/* MAIN CONTAINER */
+.container{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:120px 40px 60px;
+}
+
+.subject-box{
+    width:100%;
+    max-width:1100px;
+    background:#121821;
+    border-radius:25px;
+    padding:40px;
+    box-shadow:0 0 60px rgba(0,0,0,0.7);
+}
+
+/* HEADER */
+.subject-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:40px;
+}
+
+.subject-header h1{
+    font-family:'Oswald';
+    font-size:45px;
+    letter-spacing:2px;
+}
+
+.subject-image{
+    width:220px;
+    border-radius:20px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.6);
+    animation:float 5s ease-in-out infinite;
+}
+
+@keyframes float{
+    0%{transform:translateY(0px);}
+    50%{transform:translateY(-10px);}
+    100%{transform:translateY(0px);}
+}
+
+/* PDF SECTION */
+.pdf-section{
+    margin-top:20px;
+}
+
+.pdf-title{
+    font-family:'Oswald';
+    font-size:22px;
+    margin-bottom:20px;
+    letter-spacing:1px;
+}
+
+.pdf-list{
+    display:flex;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:30px;
+}
+
+.pdf-btn{
+    background:#1c2430;
+    padding:12px 25px;
+    border-radius:12px;
+    cursor:pointer;
+    transition:0.3s;
+    font-weight:500;
+}
+
+.pdf-btn:hover{
+    background:#4da3ff;
+    transform:translateY(-3px);
+}
+
+/* VIEWER */
+#pdfViewer{
+    display:none;
+    margin-top:20px;
+}
+
+iframe{
+    width:100%;
+    height:600px;
+    border:none;
+    border-radius:15px;
+    box-shadow:0 10px 40px rgba(0,0,0,0.6);
+}
+
+.no-pdf{
+    opacity:0.6;
+}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+    .subject-header{
+        flex-direction:column;
+        gap:25px;
+        text-align:center;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<div class="nav">
+    <a href="{{ url_for('student_dashboard') }}">
+        ← BACK TO DASHBOARD
+    </a>
+</div>
+
+<div class="container">
+
+<div class="subject-box">
+
+    <!-- HEADER -->
+    <div class="subject-header">
+
+        <h1>{{ subject.name }}</h1>
+
+        {% if subject.name == "Machine Learning" %}
+            <img src="{{ url_for('static', filename='ml.jpg') }}" class="subject-image">
+        {% elif subject.name == "Python" %}
+            <img src="{{ url_for('static', filename='python.jpg') }}" class="subject-image">
+        {% elif subject.name == "NoSQL" %}
+            <img src="{{ url_for('static', filename='nosql.jpg') }}" class="subject-image">
+        {% elif subject.name == "CN" %}
+            <img src="{{ url_for('static', filename='cn.jpg') }}" class="subject-image">
+        {% elif subject.name == "Web Programming" %}
+            <img src="{{ url_for('static', filename='wp.jpg') }}" class="subject-image">
+        {% else %}
+            <img src="{{ url_for('static', filename='home.jpg') }}" class="subject-image">
+        {% endif %}
+
+    </div>
+
+    <!-- PDF SECTION -->
+    <div class="pdf-section">
+
+        <div class="pdf-title">
+            <i class="fa-solid fa-file-pdf"></i> Study Materials
+        </div>
+
+        <div class="pdf-list">
+            {% if notes %}
+                {% for note in notes %}
+                    <div class="pdf-btn"
+                         onclick="loadPDF('{{ url_for('get_note', note_id=note._id) }}')">
+                        {{ note.filename }}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-pdf">No PDFs uploaded yet.</div>
+            {% endif %}
+        </div>
+
+        <!-- PDF VIEWER -->
+        <div id="pdfViewer">
+            <iframe id="pdfFrame"></iframe>
+        </div>
+
+    </div>
+
+</div>
+</div>
+
+<script>
+function loadPDF(url) {
+    document.getElementById("pdfViewer").style.display = "block";
+    document.getElementById("pdfFrame").src = url;
+}
+
+// Auto load first PDF
+{% if notes %}
+window.onload = function() {
+    loadPDF("{{ url_for('get_note', note_id=notes[0]._id) }}");
+}
+{% endif %}
+</script>
+
+</body>
+</html>

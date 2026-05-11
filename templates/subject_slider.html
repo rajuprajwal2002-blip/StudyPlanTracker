@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Subjects</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        body{
+            margin:0;
+            background:#1b1b1b;
+            color:white;
+            font-family:'Oswald',sans-serif;
+            overflow:hidden;
+        }
+
+        .slide{
+            display:none;
+            height:100vh;
+            display:flex;
+            align-items:center;
+            justify-content:space-around;
+            padding:40px;
+        }
+
+        .slide img{
+            width:350px;
+            border-radius:50%;
+        }
+
+        .content{
+            max-width:500px;
+        }
+
+        .title{
+            font-family:'Bebas Neue';
+            font-size:70px;
+        }
+
+        .desc{
+            margin:20px 0;
+            font-size:18px;
+        }
+
+        .btn{
+            padding:10px 30px;
+            border-radius:30px;
+            border:2px solid white;
+            background:transparent;
+            color:white;
+            cursor:pointer;
+        }
+
+        .btn:hover{
+            background:white;
+            color:black;
+        }
+
+        .nav{
+            position:absolute;
+            bottom:30px;
+            width:100%;
+            text-align:center;
+        }
+    </style>
+</head>
+
+<body>
+
+{% for subject in subjects %}
+<div class="slide">
+    <img src="{{ url_for('static', filename='planet.png') }}">
+
+    <div class="content">
+        <div class="title">{{ subject.name }}</div>
+
+        <div class="desc">
+            {{ subject.description if subject.get('description') else
+            "Explore and master this subject step by step." }}
+        </div>
+
+        <a href="{{ url_for('subject_page', subject_id=subject._id) }}">
+            <button class="btn">Start Learning</button>
+        </a>
+    </div>
+</div>
+{% endfor %}
+
+<div class="nav">
+    <button class="btn" onclick="nextSlide()">Next</button>
+</div>
+
+<script>
+let slides=document.querySelectorAll(".slide");
+let current=0;
+
+function showSlide(index){
+    slides.forEach(s=>s.style.display="none");
+    slides[index].style.display="flex";
+}
+
+function nextSlide(){
+    current++;
+    if(current>=slides.length) current=0;
+    showSlide(current);
+}
+
+showSlide(current);
+</script>
+
+</body>
+</html>

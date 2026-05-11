@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Profile</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body {
+            font-family: 'Oswald', sans-serif;
+            background: linear-gradient(135deg, #1fd1c1, #11998e);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* MAIN CONTAINER */
+        .profile-container {
+            width: 750px;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(12px);
+            padding: 50px;
+            border-radius: 25px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+            text-align: center;
+        }
+
+        /* TITLE */
+        .profile-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 70px;
+            letter-spacing: 4px;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+        }
+
+        .profile-title span {
+            color: transparent;
+            -webkit-text-stroke: 2px white;
+        }
+
+        /* INFO BLOCKS */
+        .info {
+            font-size: 20px;
+            margin: 18px 0;
+            padding: 15px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            letter-spacing: 1px;
+        }
+
+        /* BUTTON STYLE */
+        .btn-container {
+            margin-top: 40px;
+        }
+
+        .profile-btn {
+            display: inline-block;
+            margin: 10px;
+            padding: 14px 35px;
+            border-radius: 30px;
+            border: 2px solid white;
+            background: transparent;
+            color: white;
+            text-decoration: none;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 20px;
+            letter-spacing: 2px;
+            transition: 0.3s ease;
+        }
+
+        .profile-btn:hover {
+            background: white;
+            color: #11998e;
+            transform: scale(1.05);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .profile-container {
+                width: 90%;
+                padding: 30px;
+            }
+
+            .profile-title {
+                font-size: 45px;
+            }
+
+            .info {
+                font-size: 16px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="profile-container">
+
+    <h1 class="profile-title">
+        STUDENT <span>PROFILE</span>
+    </h1>
+
+    <div class="info">
+        <strong>Username:</strong> {{ student.username }}
+    </div>
+
+    <div class="info">
+        <strong>Role:</strong> {{ student.role }}
+    </div>
+
+    <div class="info">
+        <strong>Total Study Time:</strong> {{ total_minutes }} mins
+    </div>
+
+    <div class="info">
+        <strong>Account Created:</strong> {{ student.created_at }}
+    </div>
+
+    <!-- BUTTONS -->
+    <div class="btn-container">
+
+        <!-- View Analytics -->
+        <a href="{{ url_for('student_analytics', student_id=student._id) }}" class="profile-btn">
+            📊 VIEW ANALYTICS
+        </a>
+
+        <!-- Back to Dashboard -->
+        <a href="{{ url_for('admin_dashboard') }}" class="profile-btn">
+            ⬅ BACK TO DASHBOARD
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Analytics</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'Oswald', sans-serif;
+            background: linear-gradient(135deg, #1fd1c1, #11998e);
+            color: white;
+            padding: 40px;
+        }
+
+        h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 50px;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+        }
+
+        h2 { margin-bottom: 15px; }
+
+        .card {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 18px;
+            border-radius: 30px;
+            border: 2px solid white;
+            background: transparent;
+            color: white;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            background: white;
+            color: #11998e;
+        }
+
+        /* OVERALL DONUT */
+        .donut-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .donut {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: conic-gradient(
+                white calc(var(--percentage) * 1%),
+                rgba(255,255,255,0.2) 0%
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .donut::after {
+            content: "";
+            width: 120px;
+            height: 120px;
+            background: #11998e;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .donut-text {
+            position: absolute;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        /* SUBJECT DONUT GRID */
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .subject-card {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .mini-donut-wrapper {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0;
+        }
+
+        .mini-donut {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(
+                white calc(var(--percentage) * 1%),
+                rgba(255,255,255,0.2) 0%
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .mini-donut::after {
+            content: "";
+            width: 80px;
+            height: 80px;
+            background: #11998e;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .mini-donut-text {
+            position: absolute;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .time-text {
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        canvas {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .empty {
+            padding: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>📊 {{ student.username }} ANALYTICS</h1>
+
+<a href="{{ url_for('view_profile', student_id=student._id) }}" class="back-btn">
+    ⬅ Back to Profile
+</a>
+
+<!-- OVERALL PROGRESS CALCULATION -->
+{% set total_progress = 0 %}
+{% set subject_count = subjects|length %}
+
+{% for subject in subjects %}
+    {% set total_progress = total_progress + subject.progress %}
+{% endfor %}
+
+{% if subject_count > 0 %}
+    {% set percentage = (total_progress / subject_count)|round(0) %}
+{% else %}
+    {% set percentage = 0 %}
+{% endif %}
+
+{% if percentage > 100 %}
+    {% set percentage = 100 %}
+{% endif %}
+
+<!-- OVERALL DONUT -->
+<div class="card">
+    <h2>Overall Study Progress</h2>
+
+    <div class="donut-wrapper">
+        <div class="donut" style="--percentage: {{ percentage }};">
+            <div class="donut-text">{{ percentage }}%</div>
+        </div>
+    </div>
+</div>
+
+<!-- SUBJECT BAR CHART -->
+<div class="card">
+    <h2>Subject Study Time</h2>
+
+    {% if subjects and subjects|length > 0 %}
+        <canvas id="subjectChart"></canvas>
+    {% else %}
+        <div class="empty">No study data available.</div>
+    {% endif %}
+</div>
+
+<!-- SUBJECT DONUT PROGRESS -->
+<div class="card">
+    <h2>Subject Progress Overview</h2>
+
+    {% if subjects and subjects|length > 0 %}
+    <div class="subject-grid">
+
+        {% for subject in subjects %}
+        <div class="subject-card">
+            <h3>{{ subject.name }}</h3>
+
+            <div class="mini-donut-wrapper">
+                <div class="mini-donut"
+                     style="--percentage: {{ subject.progress if subject.progress <= 100 else 100 }};">
+                    <div class="mini-donut-text">
+                        {{ subject.progress }}%
+                    </div>
+                </div>
+            </div>
+
+            <p class="time-text">Study Time: {{ subject.time }} mins</p>
+        </div>
+        {% endfor %}
+
+    </div>
+    {% else %}
+        <div class="empty">No progress data available.</div>
+    {% endif %}
+</div>
+
+{% if subjects and subjects|length > 0 %}
+<script>
+const labels = [
+    {% for subject in subjects %}
+        "{{ subject.name }}",
+    {% endfor %}
+];
+
+const data = [
+    {% for subject in subjects %}
+        {{ subject.time }},
+    {% endfor %}
+];
+
+new Chart(document.getElementById("subjectChart"), {
+    type: "bar",
+    data: {
+        labels: labels,
+        datasets: [{
+            label: "Study Time (minutes)",
+            data: data,
+            backgroundColor: "#ffffff",
+            borderRadius: 8
+        }]
+    },
+    options: {
+        plugins: {
+            legend: { display: false }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: { color: "#000" }
+            },
+            x: {
+                ticks: { color: "#000" }
+            }
+        }
+    }
+});
+</script>
+{% endif %}
+
+</body>
+</html>

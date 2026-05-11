@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Approve User</title>
+</head>
+<body>
+
+<h2>Approve User</h2>
+
+<form action="/approve-user" method="POST">
+    <input type="hidden" name="user_id" value="{{ user._id }}">
+
+    <p>Name: {{ user.name }}</p>
+    <p>Email: {{ user.email }}</p>
+
+    <input type="text" name="username" value="{{ user.username }}" required>
+    <input type="text" name="password" placeholder="Set Password" required>
+
+    <button type="submit">Approve & Create Account</button>
+</form>
+
+</body>
+</html>

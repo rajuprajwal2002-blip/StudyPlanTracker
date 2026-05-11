@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Subjects Learning Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ---------- Your Existing Styles ---------- */
+body {
+    margin: 0; padding: 25px;
+    font-family: "Poppins", sans-serif;
+    background: #fff; color: #111;
+}
+h1 { text-align:center; font-size:42px; margin-bottom:20px; }
+.subject-btns { display:flex; flex-wrap:wrap; justify-content:center; gap:15px; margin-bottom:20px; }
+.subject-btn {
+    background:#000; color:white; border:2px solid #C9A53B;
+    padding:10px 25px; border-radius:10px; cursor:pointer;
+}
+.subject-btn:hover { background:#C9A53B; color:#000; }
+
+#studyTimerBox {
+    width:95%; margin:0 auto 25px auto;
+    padding:20px; background:#111; color:white;
+    border-radius:12px; border:2px solid #C9A53B;
+    display:flex; justify-content:space-between; align-items:center;
+}
+#timerDisplay { font-size:40px; font-weight:700; }
+
+.timer-btn {
+    padding:10px 22px; font-weight:bold; border:none;
+    border-radius:8px; cursor:pointer; margin-left:8px;
+}
+#startTimerBtn { background:#27ae60; color:white; }
+#pauseTimerBtn { background:#e74c3c; color:white; }
+#stopTimerBtn { background:#C9A53B; color:black; }
+
+.accordion-item { border:2px solid #C9A53B; border-radius:10px; margin-bottom:15px; }
+.accordion-header {
+    background:#000; color:#fff; padding:15px; cursor:pointer;
+}
+.accordion-header:hover { background:#C9A53B; color:#000; }
+
+.accordion-content { display:none; padding:15px; background:#fafafa; }
+
+textarea {
+    width:100%; height:120px; padding:10px;
+    margin-top:10px; border:2px solid #C9A53B; border-radius:8px;
+}
+
+.split-container { display:flex; gap:20px; margin-top:20px; }
+.split-left { width:45%; }
+.split-right { width:55%; height:550px;
+    border:2px solid #C9A53B; border-radius:10px;
+}
+
+#pdfViewer { width:100%; height:100%; border:none; }
+
+.fullscreen {
+    position:fixed !important; top:0; left:0;
+    width:100% !important; height:100% !important;
+    border-radius:0 !important; border:none !important;
+    z-index:9999 !important; margin:0 !important;
+}
+
+.pdf-btn, .action-btn {
+    background:#000; color:white; border:2px solid #C9A53B;
+    padding:10px; width:100%; border-radius:10px;
+    cursor:pointer; margin-top:10px;
+}
+.pdf-btn:hover, .action-btn:hover { background:#C9A53B; color:black; }
+
+.hidden { display:none; }
+</style>
+</head>
+
+<body>
+
+<h1 id="subjectTitle">Choose a Subject 👇</h1>
+
+<!-- ---------------- STUDY TIMER ---------------- -->
+<div id="studyTimerBox">
+    <h2 style="margin:0; color:#C9A53B;">⏳ Study Timer</h2>
+    <h1 id="timerDisplay">00:00</h1>
+
+    <div>
+        <button class="timer-btn" id="startTimerBtn">Start</button>
+        <button class="timer-btn" id="pauseTimerBtn">Pause</button>
+        <button class="timer-btn" id="stopTimerBtn">Stop</button>
+    </div>
+</div>
+
+<!-- SUBJECT BUTTONS -->
+<div class="subject-btns">
+    <button class="subject-btn" onclick="loadSubject('Machine Learning')">Machine Learning</button>
+    <button class="subject-btn" onclick="loadSubject('Web Programming')">Web Programming</button>
+    <button class="subject-btn" onclick="loadSubject('NoSQL')">NoSQL</button>
+    <button class="subject-btn" onclick="loadSubject('Python')">Python</button>
+    <button class="subject-btn" onclick="loadSubject('Computer Networks')">Computer Networks</button>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="fullContent" class="hidden">
+
+    <div id="accordionContainer"></div>
+
+    <div class="split-container">
+        <div class="split-left">
+            <h3>📄 PDF Viewer</h3>
+
+            <input type="file" id="pdfInput" accept="application/pdf">
+            <button class="pdf-btn" onclick="openPDF()">Open PDF</button>
+
+            <button class="action-btn" onclick="toggleFullScreen()">Fullscreen</button>
+
+            <button class="action-btn" onclick="deletePDF()">Delete PDF</button>
+
+            <h3>⭐ Important Notes</h3>
+            <textarea id="impNotes"></textarea>
+            <button class="action-btn" onclick="saveImpNotes()">Save Important Notes</button>
+        </div>
+
+        <div class="split-right" id="pdfContainer">
+            <iframe id="pdfViewer"></iframe>
+        </div>
+    </div>
+</div>
+
+
+<!-- ---------------- JS LOGIC ---------------- -->
+<script>
+let currentSubject = "";
+
+/* -----------------------------------------
+   SUBJECT & CHAPTER LOADING
+------------------------------------------ */
+
+const subjectChapters = {
+    "Machine Learning":[
+        {title:"Introduction to Machine Learning", content:`Machine Learning enables systems to learn from data...`},
+        {title:"Types of Machine Learning", content:`ML includes supervised, unsupervised...`}
+    ],
+    "Web Programming":[
+        {title:"Introduction to Web Programming", content:`Web programming builds dynamic websites...`}
+    ],
+    "NoSQL":[{title:"Introduction to NoSQL", content:`NoSQL stores flexible data...`}],
+    "Python":[{title:"Introduction to Python", content:`Python is readable...`}],
+    "Computer Networks":[{title:"Intro to Networks", content:`Networks connect devices...`}]
+};
+
+function loadSubject(sub){
+    currentSubject=sub;
+    document.getElementById("subjectTitle").innerText=sub;
+    document.getElementById("fullContent").classList.remove("hidden");
+
+    loadChapters(sub);
+    loadImpNotes();
+    loadSavedPDF();
+}
+
+function loadChapters(sub){
+    const box=document.getElementById("accordionContainer");
+    box.innerHTML="";
+
+    subjectChapters[sub].forEach((ch,i)=>{
+        box.innerHTML+=`
+        <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(${i})">${i+1}. ${ch.title}</div>
+            <div class="accordion-content" id="acc${i}">
+                ${ch.content}
+                <h4>Your Notes</h4>
+                <textarea id="note_${i}" oninput="saveNote('${sub}',${i})"></textarea>
+            </div>
+        </div>`;
+        let saved=localStorage.getItem(`note_${sub}_${i}`);
+        if(saved) setTimeout(()=>document.getElementById(`note_${i}`).value=saved,100);
+    });
+}
+
+function toggleAccordion(i){
+    let c=document.getElementById("acc"+i);
+    c.style.display = c.style.display==="block" ? "none" : "block";
+}
+
+
+/* -----------------------------------------
+   NOTES, PDF FUNCTIONS
+------------------------------------------ */
+
+function saveNote(sub,i){
+    localStorage.setItem(`note_${sub}_${i}`,document.getElementById(`note_${i}`).value);
+}
+
+function openPDF(){
+    const file=document.getElementById("pdfInput").files[0];
+    if(!file) return alert("Choose a PDF!");
+
+    const url=URL.createObjectURL(file);
+    document.getElementById("pdfViewer").src=url;
+
+    localStorage.setItem(`pdf_${currentSubject}`,url);
+}
+
+function loadSavedPDF(){
+    let url=localStorage.getItem(`pdf_${currentSubject}`);
+    if(url) document.getElementById("pdfViewer").src=url;
+}
+
+function deletePDF(){
+    localStorage.removeItem(`pdf_${currentSubject}`);
+    document.getElementById("pdfViewer").src="";
+}
+
+function toggleFullScreen(){
+    document.getElementById("pdfContainer").classList.toggle("fullscreen");
+}
+
+function saveImpNotes(){
+    localStorage.setItem(`imp_${currentSubject}`,document.getElementById("impNotes").value);
+}
+function loadImpNotes(){
+    document.getElementById("impNotes").value =
+        localStorage.getItem(`imp_${currentSubject}`) || "";
+}
+
+
+/* -----------------------------------------
+   STUDY TIMER
+------------------------------------------ */
+
+let sec = 0;
+let studyInterval = null;
+
+function updateTimer() {
+    let m = Math.floor(sec / 60);
+    let s = sec % 60;
+    document.getElementById("timerDisplay").innerText =
+        `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+}
+
+document.getElementById("startTimerBtn").onclick = () => {
+    if (!currentSubject) return alert("Select a subject!");
+    if (studyInterval) return;
+
+    studyInterval = setInterval(() => {
+        sec++;
+        updateTimer();
+    }, 1000);
+};
+
+document.getElementById("pauseTimerBtn").onclick = () => {
+    clearInterval(studyInterval);
+    studyInterval = null;
+};
+
+document.getElementById("stopTimerBtn").onclick = () => {
+    clearInterval(studyInterval);
+    studyInterval = null;
+    sec = 0;
+    updateTimer();
+};
+</script>
+
+</body>
+</html>

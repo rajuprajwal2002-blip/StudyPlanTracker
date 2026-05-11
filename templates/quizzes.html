@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Subject-Based Quiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: Poppins, sans-serif;
+            background: #111;
+            color: white;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .subject-btn {
+            padding: 12px 28px;
+            margin: 10px;
+            background: #555;
+            border-radius: 10px;
+            border: none;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 15px;
+            letter-spacing: 1px;
+        }
+
+        .subject-btn:hover {
+            background: #777;
+        }
+
+        .quiz-box {
+            margin-top: 40px;
+            text-align: left;
+            width: 70%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .quiz-item {
+            background: #222;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #444;
+        }
+
+        .quiz-options div {
+            padding: 10px;
+            margin: 6px 0;
+            background: #333;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .correct { background: #27632a !important; }
+        .wrong { background: #7a1f1f !important; }
+
+        button.submit-btn {
+            background: #D4AF37;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            margin-top: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #scoreBox {
+            margin-top: 20px;
+            font-size: 22px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>📘 Select a Subject</h1>
+
+<div id="subjects">
+    <button class="subject-btn" onclick="loadQuiz('ml')">MACHINE LEARNING</button>
+    <button class="subject-btn" onclick="loadQuiz('web')">WEB PROGRAMMING</button>
+    <button class="subject-btn" onclick="loadQuiz('nosql')">NO SQL</button>
+    <button class="subject-btn" onclick="loadQuiz('python')">PYTHON</button>
+    <button class="subject-btn" onclick="loadQuiz('cn')">COMPUTER NETWORK</button>
+</div>
+
+<ul id="quizList" class="quiz-box"></ul>
+
+<button class="submit-btn" style="display:none;" id="submitBtn" onclick="checkAnswers()">Submit Quiz</button>
+
+<div id="scoreBox"></div>
+
+<script>
+    const quizData = {
+        ml: [
+            { question: "ML is a subset of?", options: ["AI", "DBMS", "Web", "CN"], answer: 0 },
+            { question: "Supervised learning uses?", options: ["Labels", "No Labels", "Both", "None"], answer: 0 },
+            { question: "Which is a supervised algorithm?", options: ["KNN", "K-Means", "DBSCAN", "ICA"], answer: 0 },
+            { question: "Which is an unsupervised algorithm?", options: ["K-Means", "Logistic Regression", "Decision Tree", "SVM"], answer: 0 },
+            { question: "Regression predicts?", options: ["Continuous values", "Labels", "Clusters", "None"], answer: 0 },
+            { question: "Classification predicts?", options: ["Categories", "Numbers", "Images", "Noise"], answer: 0 },
+            { question: "Overfitting means?", options: ["Model memorizes data", "Model too simple", "Data missing", "None"], answer: 0 },
+            { question: "Underfitting means?", options: ["Model too simple", "Too complex", "Perfect", "None"], answer: 0 },
+            { question: "Accuracy formula?", options: ["TP+TN / Total", "TP/FP", "1-Error", "FN/TN"], answer: 0 },
+            { question: "Cross-validation is used for?", options: ["Model evaluation", "Training", "Testing", "Deployment"], answer: 0 }
+        ],
+
+        web: [
+            { question: "HTML stands for?", options: ["HyperText Markup Language", "Machine Language", "HighText Link", "None"], answer: 0 },
+            { question: "CSS is used for?", options: ["Styling", "Backend", "Database", "Testing"], answer: 0 },
+            { question: "JS stands for?", options: ["JavaScript", "JavaSystem", "JustScript", "None"], answer: 0 },
+            { question: "PHP is used for?", options: ["Backend", "Frontend", "Testing", "Security"], answer: 0 },
+            { question: "Bootstrap is a?", options: ["CSS Framework", "DB", "Server", "API"], answer: 0 },
+            { question: "DOM means?", options: ["Document Object Model", "Data Object Map", "Design on Monitor", "None"], answer: 0 },
+            { question: "Which tag creates a link?", options: ["<a>", "<p>", "<div>", "<link>"], answer: 0 },
+            { question: "Which is a CSS property?", options: ["color", "table", "script", "href"], answer: 0 },
+            { question: "Flexbox is used in?", options: ["CSS", "HTML", "JS", "SQL"], answer: 0 },
+            { question: "API stands for?", options: ["Application Programming Interface", "App Program Interaction", "Applied Program Interface", "None"], answer: 0 }
+        ],
+
+        nosql: [
+            { question: "MongoDB is a?", options: ["NoSQL DB", "SQL DB", "File DB", "Spreadsheet"], answer: 0 },
+            { question: "NoSQL means?", options: ["Not Only SQL", "No SQL", "Never SQL", "None"], answer: 0 },
+            { question: "MongoDB stores data in?", options: ["JSON-like documents", "Tables", "Rows", "Excel"], answer: 0 },
+            { question: "Which is a NoSQL DB?", options: ["Cassandra", "MySQL", "Oracle", "SQLite"], answer: 0 },
+            { question: "Primary key in MongoDB?", options: ["_id", "key", "pid", "mongo_id"], answer: 0 },
+            { question: "Which is true?", options: ["NoSQL is schema-less", "SQL is schema-less", "Both schema-based", "None"], answer: 0 },
+            { question: "MongoDB Compass is?", options: ["GUI Tool", "Driver", "API", "Server"], answer: 0 },
+            { question: "Replication means?", options: ["Data copies", "Data delete", "Data compress", "None"], answer: 0 },
+            { question: "Sharding means?", options: ["Data partition", "Data join", "Data backup", "None"], answer: 0 },
+            { question: "Which query inserts data?", options: ["insertOne()", "add()", "put()", "push()"], answer: 0 }
+        ],
+
+        python: [
+            { question: "Python created by?", options: ["Guido van Rossum", "Ritchie", "Bjarne", "Ken"], answer: 0 },
+            { question: "Python is?", options: ["High-level", "Low-level", "Machine", "Assembly"], answer: 0 },
+            { question: "Which is a Python datatype?", options: ["List", "Pointer", "Structure", "Package"], answer: 0 },
+            { question: "Which is a loop?", options: ["for", "int", "elif", "call"], answer: 0 },
+            { question: "len() is used for?", options: ["Length", "Loop", "Read", "Write"], answer: 0 },
+            { question: "Which creates a function?", options: ["def", "fun", "create", "call"], answer: 0 },
+            { question: "Python package manager?", options: ["pip", "npm", "composer", "gradle"], answer: 0 },
+            { question: "Django is a?", options: ["Framework", "Language", "Compiler", "Server"], answer: 0 },
+            { question: "Which is a Python library?", options: ["NumPy", "React", "Laravel", "Angular"], answer: 0 },
+            { question: "Which operator checks equality?", options: ["==", "=", "===", "!="], answer: 0 }
+        ],
+
+        cn: [
+            { question: "Router works on?", options: ["Network Layer", "Data Link", "Transport", "Session"], answer: 0 },
+            { question: "TCP stands for?", options: ["Transmission Control Protocol", "Transfer Call Protocol", "Test Control Program", "None"], answer: 0 },
+            { question: "IP address is?", options: ["Unique ID", "MAC", "Protocol", "Port"], answer: 0 },
+            { question: "HTTP works on?", options: ["Application Layer", "Transport", "Data Link", "Network"], answer: 0 },
+            { question: "Device in LAN?", options: ["Switch", "Satellite", "Fiber", "Tower"], answer: 0 },
+            { question: "OSI has?", options: ["7 layers", "5 layers", "3 layers", "9 layers"], answer: 0 },
+            { question: "UDP is?", options: ["Connection-less", "Connection oriented", "Wireless", "None"], answer: 0 },
+            { question: "DNS resolves?", options: ["Domain to IP", "IP to MAC", "MAC to IP", "None"], answer: 0 },
+            { question: "Firewall used for?", options: ["Security", "Routing", "Linking", "Speed"], answer: 0 },
+            { question: "MAC address is?", options: ["Physical address", "IP", "Domain", "SSID"], answer: 0 }
+        ]
+    };
+
+    let currentQuiz = [];
+
+    function loadQuiz(subject) {
+        currentQuiz = quizData[subject];
+        document.getElementById("quizList").innerHTML = "";
+        document.getElementById("scoreBox").innerHTML = "";
+        document.getElementById("submitBtn").style.display = "block";
+
+        currentQuiz.forEach((q, i) => {
+            quizList.innerHTML += `
+                <li class="quiz-item">
+                    <strong>${i + 1}. ${q.question}</strong>
+                    <div class="quiz-options">
+                        ${q.options
+                            .map(
+                                (op, j) => `
+                            <div>
+                                <input type="radio" name="q${i}" value="${j}" id="q${i}op${j}">
+                                <label for="q${i}op${j}">${op}</label>
+                            </div>
+                        `
+                            )
+                            .join("")}
+                    </div>
+                </li>
+            `;
+        });
+    }
+
+    function checkAnswers() {
+        let score = 0;
+
+        currentQuiz.forEach((q, i) => {
+            let options = document.getElementsByName("q" + i);
+
+            options.forEach((op, j) => {
+                let parentDiv = op.parentElement;
+
+                if (op.checked) {
+                    if (parseInt(op.value) === q.answer) {
+                        parentDiv.classList.add("correct");
+                        score++;
+                    } else {
+                        parentDiv.classList.add("wrong");
+                    }
+                }
+            });
+        });
+
+        document.getElementById("scoreBox").innerHTML = `Your Score: ${score} / ${currentQuiz.length}`;
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Subjects – Study Hour</title>
+
+<style>
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+        font-family:"Poppins",sans-serif;
+    }
+
+    body{
+        background:#0f0f0f;
+        color:white;
+        display:flex;
+        overflow-x:hidden;
+    }
+
+    /* SIDEBAR */
+    .sidebar{
+        width:240px;
+        height:100vh;
+        background:#141414;
+        border-right:2px solid #333;
+        padding:35px 20px;
+        position:fixed;
+        box-shadow:4px 0 18px rgba(0,0,0,0.4);
+    }
+
+    .brand-title{
+        font-size:30px;
+        font-weight:800;
+        color:#f5d76e;
+        text-align:center;
+        margin-bottom:40px;
+    }
+
+    .nav-item{
+        display:block;
+        font-size:18px;
+        padding:12px 15px;
+        margin:12px 0;
+        text-decoration:none;
+        color:#ccc;
+        font-weight:600;
+        border-radius:12px;
+        transition:0.25s;
+    }
+
+    .nav-item:hover{
+        background:#262626;
+        transform:translateX(10px);
+        color:#f5d76e;
+    }
+
+    /* MAIN CONTENT */
+    .main-content{
+        margin-left:260px;
+        width:calc(100% - 260px);
+        padding:40px;
+    }
+
+    /* SOLAR SYSTEM */
+    .solar-container{
+        width:100%;
+        height:70vh;
+        position:relative;
+        overflow:hidden;
+    }
+
+    .study-title{
+        position:absolute;
+        top:50%;
+        left:50%;
+        transform:translate(-50%, -50%);
+        font-size:170px;
+        font-weight:900;
+        color:rgba(255,255,255,0.05);
+        letter-spacing:15px;
+        text-transform:uppercase;
+        z-index:1;
+        pointer-events:none;
+    }
+
+    .sun{
+        position:absolute;
+        width:95px;
+        height:95px;
+        background:radial-gradient(circle, #ffeb8a, #ffbb00);
+        border-radius:50%;
+        top:50%;
+        left:50%;
+        transform:translate(-50%, -50%);
+        box-shadow:0 0 50px #ffb300;
+        z-index:5;
+    }
+
+    .orbit{
+        position:absolute;
+        border:1px solid rgba(255,255,255,0.12);
+        border-radius:50%;
+        top:50%;
+        left:50%;
+        animation:rotate linear infinite;
+        transform-origin:center;
+        z-index:4;
+    }
+
+    @keyframes rotate{
+        from { transform:translate(-50%, -50%) rotate(0deg); }
+        to   { transform:translate(-50%, -50%) rotate(360deg); }
+    }
+
+    .planet{
+        width:28px;
+        height:28px;
+        border-radius:50%;
+        position:absolute;
+        top:50%;
+        left:100%;
+        transform:translate(-50%, -50%);
+        cursor:pointer;
+        border:2px solid rgba(255,255,255,0.25);
+        z-index:10;
+    }
+
+    /* BALLOON MARKER */
+    .label-popup{
+        position:absolute;
+        padding:22px 35px 18px 35px;
+        background:#2f80ed;
+        color:white;
+        font-weight:800;
+        font-size:20px;
+        border-radius:50px;
+        white-space:nowrap;
+        z-index:9999;
+        display:none;
+        text-transform:uppercase;
+        letter-spacing:1px;
+
+        box-shadow:
+            0 6px 20px rgba(0,0,0,0.4),
+            0 0 0 4px rgba(255,255,255,0.15);
+
+        border:3px solid #d6e9ff;
+    }
+
+    .label-popup::after{
+        content:"";
+        position:absolute;
+        bottom:-25px;
+        left:50%;
+        transform:translateX(-50%);
+        border-left:18px solid transparent;
+        border-right:18px solid transparent;
+        border-top:25px solid #2f80ed;
+        filter:drop-shadow(0px 4px 6px rgba(0,0,0,0.35));
+    }
+
+    .label-popup::before{
+        content:"";
+        position:absolute;
+        top:8px;
+        left:50%;
+        transform:translateX(-50%);
+        width:65%;
+        height:35%;
+        background:rgba(255,255,255,0.15);
+        border-radius:50%;
+        filter:blur(4px);
+    }
+
+    /* BOTTOM TAGS */
+    .bottom-tags{
+        width:100%;
+        text-align:center;
+        margin-top:50px;
+    }
+
+    .tag{
+        display:inline-block;
+        padding:8px 18px;
+        margin:6px;
+        border-radius:8px;
+        background:linear-gradient(to bottom, #555 0%, #444 100%);
+        color:#fff;
+        font-weight:700;
+        font-size:14px;
+        letter-spacing:1px;
+        text-transform:uppercase;
+        box-shadow:0 2px 4px rgba(0,0,0,0.3);
+        border:1px solid rgba(255,255,255,0.15);
+        cursor:pointer;
+        transition:0.2s;
+        text-decoration:none;
+    }
+
+    .tag:hover{
+        transform:translateY(-3px);
+        background:linear-gradient(to bottom, #666 0%, #555 100%);
+    }
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="brand-title">Study Hour</div>
+    <a class="nav-item" href="{{ url_for('dashboard_page') }}">🏠 Dashboard</a>
+    <a class="nav-item" href="{{ url_for('subjects_page') }}">📚 Subjects</a>
+    <a class="nav-item" href="{{ url_for('notes_page') }}">📄 Notes</a>
+    <a class="nav-item" href="{{ url_for('logout') }}">🚪 Logout</a>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+    <div class="solar-container">
+        <div class="study-title">STUDY</div>
+        <div class="sun"></div>
+
+        {% for subject in subjects %}
+        <div class="orbit"
+            style="
+                width: {{ 220 + loop.index * 80 }}px;
+                height: {{ 220 + loop.index * 80 }}px;
+                animation-duration: {{ 12 + loop.index * 4 }}s;">
+            
+            <div class="planet"
+                data-name="{{ subject['name'] }}"
+                style="background: {{ [
+                    '#ff6b6b', '#4ecdc4', '#ffe66d', '#5dade2',
+                    '#af7ac5', '#48c9b0', '#f8c471', '#ec7063',
+                    '#a9cce3', '#f5b7b1'
+                ][loop.index0 % 10] }};">
+            </div>
+
+        </div>
+        {% endfor %}
+
+        <div id="popup" class="label-popup"></div>
+    </div>
+
+    <!-- BOTTOM SUBJECT TAGS -->
+    <div class="bottom-tags">
+        {% for subject in subjects %}
+        <a href="{{ url_for('subject_page', name=subject['name']) }}" class="tag">
+            {{ subject['name'] }}
+        </a>
+        {% endfor %}
+    </div>
+
+</div>
+
+<!-- SUBJECT TIMER FLOATING BOX -->
+<div id="subjectTimerBox" style="
+    position:fixed;
+    bottom:25px;
+    right:25px;
+    background:#1b1b1b;
+    padding:22px 28px;
+    border-radius:16px;
+    border:2px solid #333;
+    box-shadow:0 0 15px rgba(0,0,0,0.5);
+    display:none;
+    z-index:99999;
+    width:260px;
+">
+    <h3 id="timerSubjectName" style="color:#f5d76e; margin-bottom:12px; font-size:22px;">
+        Subject
+    </h3>
+
+    <h1 id="subjectTimerDisplay" style="
+        font-size:42px;
+        text-align:center;
+        margin-bottom:18px;
+        font-weight:800;">
+        00:00
+    </h1>
+
+    <div style="display:flex; justify-content:space-between;">
+        <button id="subjectStartBtn" style="
+            width:48%; padding:10px; border-radius:8px;
+            background:#2ecc71; color:white; border:none;
+            font-weight:bold; cursor:pointer;">
+            Start
+        </button>
+
+        <button id="subjectPauseBtn" style="
+            width:48%; padding:10px; border-radius:8px;
+            background:#e74c3c; color:white; border:none;
+            font-weight:bold; cursor:pointer;">
+            Pause
+        </button>
+    </div>
+
+    <button id="subjectStopBtn" style="
+        margin-top:12px; width:100%; padding:10px;
+        border-radius:8px; background:#f5d76e; color:black;
+        border:none; font-weight:bold; cursor:pointer;">
+        Stop & Save
+    </button>
+</div>
+
+<script>
+// (JS stays unchanged)
+</script>
+
+</body>
+</html>

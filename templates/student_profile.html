@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Profile</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: linear-gradient(135deg,#1f1c2c,#928dab);
+            color: white;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .card {
+            width: 50%;
+            margin: 30px auto;
+            background: white;
+            color: black;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .progress-container {
+            background: #eee;
+            border-radius: 20px;
+            overflow: hidden;
+            height: 25px;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg,#16a34a,#22c55e);
+            text-align: center;
+            color: white;
+            font-weight: bold;
+            line-height: 25px;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            color: white;
+            margin-right: 10px;
+        }
+
+        .blue { background: #2563eb; }
+        .red { background: #dc2626; }
+
+        .btn-container {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        p {
+            font-size: 16px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>👤 {{ student.username }} - Profile</h1>
+
+<div class="card">
+
+    <p><strong>Total Study Time:</strong> {{ total_minutes }} mins</p>
+
+    {% set progress = (total_minutes / 600) * 100 %}
+    {% if progress > 100 %}
+        {% set progress = 100 %}
+    {% endif %}
+
+    <p><strong>Overall Progress:</strong></p>
+    <div class="progress-container">
+        <div class="progress-fill" style="width: {{ progress }}%;">
+            {{ progress|round(0) }}%
+        </div>
+    </div>
+
+    <div class="btn-container">
+        <!-- View Analytics -->
+        <a href="{{ url_for('student_analytics', student_id=student._id) }}" class="btn blue">
+            📊 View Analytics
+        </a>
+
+        <!-- Back to Admin -->
+        <a href="{{ url_for('admin_dashboard') }}" class="btn red">
+            ⬅ Back to Admin
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>

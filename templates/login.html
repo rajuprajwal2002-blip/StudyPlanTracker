@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FocusFlow - Smart Study Tracker</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+    overflow:hidden;
+    background:linear-gradient(135deg,#0c1118,#101826);
+    font-family:'Inter',sans-serif;
+    color:white;
+}
+
+/* NAVIGATION */
+.nav{
+    position:fixed;
+    top:25px;
+    right:60px;
+    font-family:'Oswald';
+    letter-spacing:3px;
+    font-size:14px;
+    z-index:100;
+}
+
+.nav span{
+    margin-left:25px;
+    opacity:0.6;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.nav span:hover{
+    opacity:1;
+    color:#4da3ff;
+}
+
+/* SLIDER */
+.wrapper{
+    display:flex;
+    width:500vw;
+    height:100vh;
+    transition:transform 0.8s ease;
+}
+
+.section{
+    width:100vw;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:60px;
+}
+
+.content{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    width:90%;
+    max-width:1200px;
+    gap:60px;
+}
+
+.text{width:50%;}
+
+.text h1{
+    font-family:'Oswald';
+    font-size:60px;
+    margin-bottom:25px;
+    background:linear-gradient(90deg,#4da3ff,#7fd1ff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.text p{
+    font-size:17px;
+    line-height:1.9;
+    opacity:0.9;
+    margin-bottom:18px;
+}
+
+.image{width:40%;}
+.image img{
+    width:100%;
+    border-radius:20px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.6);
+    animation:float 5s ease-in-out infinite;
+}
+
+@keyframes float{
+    0%{transform:translateY(0px);}
+    50%{transform:translateY(-15px);}
+    100%{transform:translateY(0px);}
+}
+
+/* LOGIN BOX */
+.login-box{
+    width:400px;
+    padding:40px;
+    background:#121821;
+    border-radius:20px;
+    box-shadow:0 0 60px rgba(0,0,0,0.7);
+}
+
+/* ROLE TOGGLE */
+.role-toggle{
+    position:relative;
+    display:flex;
+    background:#1c2430;
+    border-radius:50px;
+    margin-bottom:25px;
+    overflow:hidden;
+    height:45px;
+}
+
+.role-option{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    z-index:2;
+    font-weight:600;
+    transition:0.3s;
+}
+
+.role-option.active{
+    color:white;
+}
+
+.toggle-slider{
+    position:absolute;
+    width:50%;
+    height:100%;
+    background:#4da3ff;
+    border-radius:50px;
+    transition:0.4s ease;
+    left:0;
+}
+
+/* INPUTS */
+input{
+    width:100%;
+    padding:14px;
+    margin-bottom:18px;
+    border:none;
+    border-radius:10px;
+    background:#1c2430;
+    color:white;
+}
+
+input:focus{
+    outline:none;
+    box-shadow:0 0 0 2px #4da3ff;
+}
+
+/* BUTTON */
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    background:white;
+    color:black;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:translateY(-3px);
+    background:#4da3ff;
+    color:white;
+}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+    .content{flex-direction:column;text-align:center;}
+    .text,.image{width:100%;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="nav">
+    <span onclick="slideTo(0)">HOME /</span>
+    <span onclick="slideTo(1)">ABOUT /</span>
+    <span onclick="slideTo(2)">FEATURES /</span>
+    <span onclick="slideTo(3)">CONTACT /</span>
+    <span onclick="slideTo(4)">LOGIN</span>
+</div>
+
+<div class="wrapper" id="wrapper">
+
+<!-- HOME -->
+<div class="section">
+    <div class="content">
+        <div class="text">
+            <h1>FOCUSFLOW</h1>
+            <p>FocusFlow is a smart AI-powered productivity ecosystem built for students who believe in structured growth and measurable success.</p>
+            <p>It doesn’t just track study hours — it analyzes patterns, monitors performance trends, and transforms data into actionable academic insights.</p>
+            <p>Track daily sessions, compare weekly progress, identify weak subjects, and build consistency through intelligent analytics.</p>
+            <p><strong>Because real success comes from studying smarter, not longer.</strong></p>
+        </div>
+        <div class="image">
+            <img src="{{ url_for('static', filename='home.jpg') }}">
+        </div>
+    </div>
+</div>
+
+<!-- ABOUT -->
+<div class="section">
+    <div class="content">
+        <div class="text">
+            <h1>ABOUT US</h1>
+            <p>FocusFlow was designed to eliminate unstructured studying and replace it with measurable progress tracking.</p>
+            <p>Students often lack clarity on improvement patterns — our platform solves this with performance dashboards and intelligent insights.</p>
+            <p>With structured logging and visual analytics, we create discipline-driven academic systems.</p>
+            <p>Built with modern web technologies and a future-focused mindset, FocusFlow aims to redefine academic productivity.</p>
+            <p><strong>Track. Analyze. Improve. Repeat.</strong></p>
+        </div>
+        <div class="image">
+            <img src="{{ url_for('static', filename='about.jpg') }}">
+        </div>
+    </div>
+</div>
+
+<!-- FEATURES -->
+<div class="section">
+    <div class="content">
+        <div class="text">
+            <h1>FEATURES</h1>
+            <p><i class="fa-solid fa-chart-line"></i> Automated Study Tracking with structured logging</p>
+            <p><i class="fa-solid fa-brain"></i> Subject-wise performance comparison</p>
+            <p><i class="fa-solid fa-calendar-week"></i> Weekly & monthly progress analytics</p>
+            <p><i class="fa-solid fa-file-lines"></i> Downloadable productivity reports</p>
+            <p><i class="fa-solid fa-user-shield"></i> Secure admin dashboard monitoring</p>
+            <p><i class="fa-solid fa-lock"></i> Role-based secure authentication</p>
+            <p><i class="fa-solid fa-laptop-code"></i> Clean, distraction-free interface</p>
+        </div>
+        <div class="image">
+            <img src="{{ url_for('static', filename='features.jpg') }}">
+        </div>
+    </div>
+</div>
+
+<!-- CONTACT -->
+<div class="section">
+    <div class="content">
+        <div class="text">
+            <h1>CREATOR</h1>
+            <p>Hello, I’m <strong>Prajwal R</strong>, developer of FocusFlow.</p>
+            <p>This platform was built to bridge the gap between academic effort and measurable improvement.</p>
+            <p>By combining technology, analytics, and structured systems, I aim to empower students to achieve consistent growth.</p>
+            <p>FocusFlow represents innovation, discipline, and intelligent productivity.</p>
+            <p><strong>Technology meets academic excellence.</strong></p>
+        </div>
+        <div class="image">
+            <img src="{{ url_for('static', filename='profile.jpg') }}">
+        </div>
+    </div>
+</div>
+
+<!-- LOGIN -->
+<div class="section">
+    <div class="content">
+        <div class="text">
+            <h1>WELCOME BACK</h1>
+            <p>Access your personalized productivity dashboard and continue your structured growth journey.</p>
+            <p>Select your role to experience a tailored academic system built for success.</p>
+            <p>Consistency begins with one focused login.</p>
+        </div>
+
+        <div class="login-box">
+
+            <div class="role-toggle">
+                <div class="toggle-slider" id="toggleSlider"></div>
+                <div class="role-option active" onclick="selectRole('student', 0)">Student</div>
+                <div class="role-option" onclick="selectRole('admin', 1)">Admin</div>
+            </div>
+
+            <form method="POST" action="{{ url_for('login') }}">
+                <input type="hidden" name="role" id="roleInput" value="student">
+                <input type="text" name="username" placeholder="Username" required>
+                <input type="password" name="password" placeholder="Password" required>
+                <button type="submit">Enter Dashboard →</button>
+            </form>
+
+            <br>
+            <a href="{{ url_for('register') }}" style="color:#4da3ff;">
+                New User? Request Account
+            </a>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<script>
+function slideTo(index){
+    const wrapper = document.getElementById("wrapper");
+    wrapper.style.transform = "translateX(-" + (index * 100) + "vw)";
+}
+
+function selectRole(role, index){
+    document.getElementById("roleInput").value = role;
+    const slider = document.getElementById("toggleSlider");
+    slider.style.left = index === 0 ? "0%" : "50%";
+
+    const options = document.querySelectorAll(".role-option");
+    options.forEach(option => option.classList.remove("active"));
+    options[index].classList.add("active");
+}
+</script>
+
+</body>
+</html>
